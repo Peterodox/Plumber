@@ -531,6 +531,7 @@ do  --Display
 
 	--Some interactables are Creature units (e.g. Snakeroot, needs "Include NPC"). Pressing interact clears their
 	--soft target before the cast starts, which hides Display, and the gather fires no UNIT_SPELLCAST_SENT.
+	--With SoftTargetWithLocked 1 the node can also stay the soft target during the cast, with Display still hidden.
 	--The node is the hard target during the cast, so we show the radial on the target nameplate instead.
 	local NODE_INDICATOR_OFFSET_Y = 0;
 
@@ -579,10 +580,23 @@ do  --Display
 		--Run before RecordCastTarget, which consumes the SENT target
 		local sentTargetKnown = self.sentTargetKnown and (GetTime() - (self.sentTime or 0)) <= 1;
 		local guid = self.clearedTargetGUID;
-		if not (guid and Settings.showCastBar) or UnitExists("softinteract") then return end;
+		if not Settings.showCastBar then return end;
 
 		local targetGUID = UnitGUID("target");
-		if not (Secret_CanAccess(targetGUID) and targetGUID == guid) then return end;
+		if not Secret_CanAccess(targetGUID) then return end;
+
+		local softGUID = UnitGUID("softinteract");
+		local onSoftTarget = false;
+		if softGUID ~= nil then
+			--With SoftTargetWithLocked 1 the node can stay the soft target while it is the hard target.
+			--Display isn't shown on it then and draws nothing.
+			if not (Secret_CanAccess(softGUID) and softGUID == targetGUID and Settings.includeNPC and not self:ShouldHideIcon()
+				and string.find(softGUID, "^Creature%-")) then return end;
+			if sentTargetKnown or self:IsVisible() then return end;  --gathers send no SENT; Display draws its own radial
+			guid = softGUID;
+			onSoftTarget = true;
+		end
+		if not (guid and targetGUID == guid) then return end;
 
 		if sentTargetKnown then
 			--Not cast on the node (e.g. Hearthstone sends nil)
@@ -606,7 +620,12 @@ do  --Display
 
 		f:SetParent(nameplate);
 		f:ClearAllPoints();
-		f:SetPoint("BOTTOM", nameplate, "TOP", 0, NODE_INDICATOR_OFFSET_Y);
+		local icon = onSoftTarget and self.interactIconGetter and self.interactIconGetter(nameplate);
+		if icon and icon:IsVisible() then
+			f:SetPoint("CENTER", icon, "CENTER", 0, 0);
+		else
+			f:SetPoint("BOTTOM", nameplate, "TOP", 0, NODE_INDICATOR_OFFSET_Y);
+		end
 
 		local spellID = select(9, UnitCastingInfo("player")) or select(8, UnitChannelInfo("player"));
 		f.spellID = Secret_CanAccess(spellID) and spellID or nil;
