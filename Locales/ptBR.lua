@@ -628,8 +628,9 @@ L["LootUI Option Loot Speed Maximum Tooltip"] = "Saque rápido em velocidade má
 --Fast Loot
 L["ModuleName FastLoot"] = "Saque rápido";
 L["ModuleDescription FastLoot"] = "Saqueie itens rapidamente.";
-L["FastLoot Always On Reason"] = "Saque rápido está sempre ativado com a Janela de Saque do Plumber.";
-L["FastLoot User Notes"] = "*Saque Rápido do Plumber faz apenas uma coisa... saque rápido. Se você prefere controle mais preciso, tente addons como \"Speedy AutoLoot\" ou \"XLoot\".";
+L["FastLoot Always On Reason"] = "O Saque Rápido estará sempre ativado quando a Janela de Saque do Plumber estiver ativa.";
+L["FastLoot User Notes"] = "*Saque Rápido do Plumber faz apenas uma coisa... saqueia rápido. Se você prefere um controle mais preciso, tente addons como \"Speedy AutoLoot\" ou \"XLoot\".";
+L["Loot Feature Disabled For Master Loot Format"] = "Plumber %s está temporariamente desativado porque você é o Mestre de Saque.";
 
 
 --Quick Slot For Third-party Dev
