@@ -222,13 +222,13 @@ function EL:CreateWidgets()
 				API.Mixin(widget, PointsDisplayMixin);
 				widget:OnLoad();
 				widget:Hide();
-				local buttonName = string.format("PrimaryProfession%dSpellButtonBottom", i);
-				local parent = _G[buttonName];
+				local buttonKey = string.format("ProfessionsBookFrame.ProfessionsContentFrame.PrimaryProfession%s.SpellButton1", i);
+				local parent = API.GetGlobalObject(buttonKey);
 				if parent then
 					widget:SetPoint("RIGHT", parent, "TOPLEFT", 5, -6);
 					widget:SetFrameLevel(parent:GetFrameLevel() + 2);
 				else
-					Debug[buttonName] = false;
+					Debug[buttonKey] = false;
 				end
 				if not self.widgets then
 					self.widgets = {};
