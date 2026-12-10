@@ -37,9 +37,7 @@ Modules\ReputationTracker.lua [AllowLoadGameType standard, camelot]
 Modules\ControlCenter\ControlCenter.xml
 
 Modules\LootUI\LootUI.xml
-Modules\SpellFlyout_Secure.lua
-Modules\SpellFlyout_Insecure.lua
-Modules\Macros.lua
+Modules\Macros\Macros.xml
 Modules\StaticPopup_Basic.lua
 
 Modules\ExpansionLandingPage\Basic.xml
