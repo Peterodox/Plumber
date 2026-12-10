@@ -114,6 +114,10 @@ function MainFrame:OnUpdate(elapsed)
 end
 
 function MainFrame:EnterEditMode()
+	-- "isAllModulesLoaded" is set by Modules\ControlCenter\PreLoad.lua
+	-- Guard against other addons triggering Blizzard Edit Mode before Plumber is fully loaded.
+	if not addon.isAllModulesLoaded then return; end
+
 	if self.Init then
 		self:Init();
 	end
@@ -137,6 +141,8 @@ function MainFrame:EnterEditMode()
 end
 
 function MainFrame:ExitEditMode()
+	if not addon.isAllModulesLoaded then return; end
+
 	self:Hide();
 	self.t = 0;
 	self:SetScript("OnUpdate", nil);

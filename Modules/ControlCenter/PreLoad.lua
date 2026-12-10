@@ -123,6 +123,7 @@ function ControlCenter:InitializeModules()
 	end
 	self.seenNewFeatureMark = db.seenNewFeatureMark;
 
+	addon.isAllModulesLoaded = true;
 	addon.CallbackRegistry:Trigger("ModulesLoaded");
 
 
