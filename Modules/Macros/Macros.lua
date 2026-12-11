@@ -1979,7 +1979,7 @@ do  --DrawerUpdator
 	function DrawerUpdator:UpdateDrawers()
 		self.drawerDirty = false;
 		EL:UpdateDrawers();
-		SecureSpellFlyout:Close();
+		SecureSpellFlyout:TryClose();
 		--print("DRAWER UPDATED")
 	end
 

@@ -888,9 +888,10 @@ do  --SecureControllerPool
 		return body, anyChange
 	end
 
-	function SpellFlyout:Close()
+	function SpellFlyout:TryClose()
 		if not InCombatLockdown() then
-			if SecureRootContainer:IsShown() then
+			-- Don't close the flyout if hovered by cursor
+			if SecureRootContainer:IsShown() and not SpellFlyout:IsMouseOver() then
 				SecureRootContainer:Hide();
 			end
 		end
