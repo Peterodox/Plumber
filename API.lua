@@ -4346,6 +4346,23 @@ do  -- Macro Util
 		return quality
 	end
 
+
+	local TwoTierCraftingItems = {};
+
+	---Determine if the crafting item is using the 2-tier instead of 3/5-tier qualities.
+	function API.DoesCraftingQualityHaveTwoTiers(itemID)
+		if TwoTierCraftingItems[itemID] == nil then
+			local info = C_TradeSkillUI.GetItemReagentQualityInfo(itemID);
+			if info and info.icon and find(info.icon, "[Qq]uality%-12") then
+				TwoTierCraftingItems[itemID] = true;
+			else
+				TwoTierCraftingItems[itemID] = false;
+			end
+		end
+		return TwoTierCraftingItems[itemID];
+	end
+
+
 	function API.GetPetNameAndUsability(speciesID, checkUsability)
 		local name = speciesID and WoWAPI.GetPetInfoBySpeciesID(speciesID);
 		if type(name) == "string" then

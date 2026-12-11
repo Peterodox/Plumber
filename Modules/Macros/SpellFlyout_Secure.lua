@@ -343,7 +343,7 @@ do  --VisualButtonMixin
 				self.tooltipMethod = "SetItemByID";
 			end
 			local craftingQuality = GetItemCraftingQuality(self.id);
-			self:SetCraftingQuality(craftingQuality);
+			self:SetCraftingQuality(craftingQuality, self.id);
 		elseif self.actionType == "profession" then
 			self:SetPrimaryProfession(action.id);
 		elseif self.actionType == "mount" then
@@ -386,22 +386,29 @@ do  --VisualButtonMixin
 		end
 	end
 
-	function VisualButtonMixin:SetCraftingQuality(quality)
+	function VisualButtonMixin:SetCraftingQuality(quality, itemID)
 		if quality then
 			self.IconOverlay:Show();
-			if quality == 1 then
-				self.IconOverlay:SetTexCoord(0/512, 48/512, 144/512, 192/512);
-			elseif quality == 2 then
-				self.IconOverlay:SetTexCoord(48/512, 96/512, 144/512, 192/512);
-			elseif quality == 3 then
-				self.IconOverlay:SetTexCoord(96/512, 144/512, 144/512, 192/512);
-			elseif quality == 4 then
-				self.IconOverlay:SetTexCoord(144/512, 192/512, 144/512, 192/512);
-			elseif quality == 5 then
-				self.IconOverlay:SetTexCoord(192/512, 240/512, 144/512, 192/512);
+			if (quality == 1 or quality == 2) and API.DoesCraftingQualityHaveTwoTiers(itemID) then
+				if quality == 1 then
+					self.IconOverlay:SetTexCoord(240/512, 288/512, 144/512, 192/512);
+				elseif quality == 2 then
+					self.IconOverlay:SetTexCoord(288/512, 336/512, 144/512, 192/512);
+				end
 			else
-				self.IconOverlay:Hide();
-				return
+				if quality == 1 then
+					self.IconOverlay:SetTexCoord(0/512, 48/512, 144/512, 192/512);
+				elseif quality == 2 then
+					self.IconOverlay:SetTexCoord(48/512, 96/512, 144/512, 192/512);
+				elseif quality == 3 then
+					self.IconOverlay:SetTexCoord(96/512, 144/512, 144/512, 192/512);
+				elseif quality == 4 then
+					self.IconOverlay:SetTexCoord(144/512, 192/512, 144/512, 192/512);
+				elseif quality == 5 then
+					self.IconOverlay:SetTexCoord(192/512, 240/512, 144/512, 192/512);
+				else
+					self.IconOverlay:Hide();
+				end
 			end
 		else
 			self.IconOverlay:Hide();
