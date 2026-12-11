@@ -9,6 +9,7 @@ local API = addon.API;
 local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
 local CooldownUtil = addon.CooldownUtil;
+local MacroModifier = addon.MacroModifier; ---@type PlumberMacroModifier
 
 local tinsert = table.insert;
 local InCombatLockdown = InCombatLockdown;
@@ -428,6 +429,7 @@ do  --VisualButtonMixin
 				tooltip[self.tooltipMethod](tooltip, self.id);
 			end
 			tooltip:Show();
+			MacroModifier:SetSpecialItemTooltip(tooltip, self.id);
 			self.UpdateTooltip = self.ShowTooltip;
 			return true
 		elseif self.tooltipText then

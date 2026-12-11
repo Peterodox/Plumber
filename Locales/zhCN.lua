@@ -676,6 +676,8 @@ L["ModuleDescription DrawerMacro"] = "创建自定义弹出菜单来整理你的
 L["No Slot For New Character Macro Alert"] = "需要一个空的角色专用宏栏位来完成此操作。";
 L["Unknown Pet"] = "未知小宠物";
 L["Unknown Macro"] = "未知宏";
+L["Apply To Main Hand"] = "应用到主手武器"; -- Apply an item (such as temp enchant) to main hand.
+L["Apply To Off Hand"] = "应用到副手武器";
 
 
 --New Expansion Landing Page

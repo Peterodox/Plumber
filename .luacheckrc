@@ -359,6 +359,7 @@ stds.wow = {
 		"IsMouseButtonDown",
 		"IsMouselooking",
 		"IsModifiedClick",
+		"IsModifierKeyDown",
 		"IsMounted",
 		"IsPlayerMoving",
 		"IsPlayerSpell",
@@ -721,6 +722,12 @@ stds.wow = {
 			},
 		},
 
+		C_CurveUtil = {
+			fields = {
+				"CreateCurve",
+			},
+		},
+
 		C_CVar = {
 			fields = {
 				"GetCVar",
@@ -899,6 +906,7 @@ stds.wow = {
 				"GetItemStats",
 				"GetItemSubClassInfo",
 				"GetItemUpgradeInfo",
+				"GetWeaponEnchantInfo",
 				"IsCosmeticItem",
 				"IsDecorItem",
 				"IsDressableItemByID",
@@ -1006,6 +1014,7 @@ stds.wow = {
 		C_PaperDollInfo = {
 			fields = {
 				"CanCursorCanGoInSlot",
+				"GetTemporaryEnchantmentInfo",
 				"IsRangedSlotShown",
 			},
 		},
@@ -1216,6 +1225,7 @@ stds.wow = {
 
 		C_StringUtil = {
 			fields = {
+				"CreateSecondsFormatter",
 				"StripHyperlinks",
 			},
 		},
@@ -1513,6 +1523,13 @@ stds.wow = {
 				HousingItemToastType = {
 					fields = {
 						"Decor",
+					},
+				},
+
+				ItemEnchantType = {
+					fields = {
+						"Temporary",
+						"Imbue",
 					},
 				},
 
