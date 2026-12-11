@@ -864,18 +864,6 @@ do  --SecureControllerPool
 		return self.clickToCloseMacro
 	end
 
-	function SecureControllerPool:CreateClickHandler(id)
-		local name = VIRTUAL_BUTTON_NAME..id;
-		local handler = CreateFrame("Button", name, UIParent, "SecureHandlerClickTemplate");
-		handler:Hide();
-		handler:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0);
-		handler:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", 0, 0);
-		self:SetupHandler(handler);
-		handler:SetID(id);
-		return handler
-	end
-
-
 	function SpellFlyout:ReleaseClickHandlers()
 		SecureControllerPool:ReleaseClickHandlers();
 	end
