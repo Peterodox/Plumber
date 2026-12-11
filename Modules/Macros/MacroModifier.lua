@@ -23,12 +23,13 @@ local FormatBuffDuration = addon.API.FormatBuffDuration;
 ---@field tooltip string|function? Show additional tooltip on the drawer button tooltip.
 ---@field targetMainHand boolean? True if the item is applied to main hand.
 ---@field targetOffHand boolean? True if the item is applied to off hand.
----@field rightTextGetter function?
+---@field rightTextGetter function? Set tooltip right text
 
 
 ---@class ModifiedItemInfo
 ---@field leftClick ModifiedActionInfo
 ---@field rightClick ModifiedActionInfo?
+---@field keepFlyoutOpen boolean? If true, keep the SpellFlyout open after clicks (override SpellFlyout_CloseAfterClick).
 
 
 ---@type table<number, ModifiedItemInfo> -- [itemID] = ItemInfo
@@ -197,12 +198,16 @@ end
 ---@param tooltipFrame GameTooltip
 ---@param itemID number
 function MacroModifier:SetSpecialItemTooltip(tooltipFrame, itemID)
-	if not Items[itemID] then return; end
+	if not (itemID and Items[itemID]) then return; end
 	local info = Items[itemID];
 	tooltipFrame:AddLine(" ");
 	SetTooltip(tooltipFrame, info.leftClick);
 	SetTooltip(tooltipFrame, info.rightClick);
 	tooltipFrame:Show();
+end
+
+function MacroModifier:ShouldKeepFlyoutOpenAfterClicks(itemID)
+	return itemID and Items[itemID] and Items[itemID].keepFlyoutOpen;
 end
 
 ---@param itemID number
@@ -227,6 +232,7 @@ local function SetupWeaponEnhancementItem(itemID, isImbue, mainHandOnly)
 	Items[itemID] = {
 		leftClick = CreateAction_UseItemOnWeaponSlot(itemID, true, isImbue),
 		rightClick = (not mainHandOnly and CreateAction_UseItemOnWeaponSlot(itemID, false, isImbue)) or nil,
+		keepFlyoutOpen = true,
 	};
 end
 

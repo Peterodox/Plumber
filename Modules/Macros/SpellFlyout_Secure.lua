@@ -743,6 +743,8 @@ do  --SecureControllerPool
 							button:SetAttribute("macrotext", macroText);
 						end
 
+						button:SetAttribute("keepFlyoutOpen", self:GetAttribute("keepFlyoutOpen"..i));
+
 						button:SetFrameLevel(10);
 						button:ClearAllPoints();
 						h = h + 1;
@@ -817,7 +819,10 @@ do  --SecureControllerPool
 					handler:SetAttribute("runMacroByName"..i, nil);
 				end
 
-				if appendedMacro then
+				local keepFlyoutOpen = action.actionType == "item" and MacroModifier:ShouldKeepFlyoutOpenAfterClicks(action.id);
+				handler:SetAttribute("keepFlyoutOpen"..i, keepFlyoutOpen);
+
+				if appendedMacro and not keepFlyoutOpen then
 					handler:SetAttribute("customMacroText"..i, (action.macroText or "")..appendedMacro);
 				else
 					handler:SetAttribute("customMacroText"..i, action.macroText);
@@ -921,9 +926,11 @@ do  --SecureHandler
 	ActionButtonPool.actionButtons = {};
 	ActionButtonPool.visualButtons = {};
 
-	local function ActionButton_PostClick()
+	local function ActionButton_PostClick(self)
 		if CLOSE_AFTER_CLICK and not InCombatLockdown() then
-			SecureRootContainer:Hide();
+			if not self:GetAttribute("keepFlyoutOpen") == true then
+				SecureRootContainer:Hide();
+			end
 		end
 	end
 
