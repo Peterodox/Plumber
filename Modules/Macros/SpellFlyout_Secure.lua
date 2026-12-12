@@ -977,7 +977,7 @@ do  --SecureHandler
 
 	local function ActionButton_PostClick(self)
 		if CLOSE_AFTER_CLICK and not InCombatLockdown() then
-			if not (self:GetAttribute("keepFlyoutOpen") == true) then
+			if self:GetAttribute("keepFlyoutOpen") ~= true then
 				SecureRootContainer:Hide();
 			end
 		end
