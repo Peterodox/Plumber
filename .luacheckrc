@@ -1547,6 +1547,12 @@ stds.wow = {
 					},
 				},
 
+				LuaCurveType = {
+					fields = {
+						"Step",
+					},
+				},
+
 				NavigationState = {
 					fields = {
 						"Disabled",
@@ -1586,6 +1592,27 @@ stds.wow = {
 						"Recurring",
 						"Threat",
 						"WorldQuest",
+					},
+				},
+
+				SecondsFormatterAbbreviation = {
+					fields = {
+						"OneLetter",
+					},
+				},
+
+				SecondsFormatterInterval = {
+					fields = {
+						"Days",
+						"Hours",
+						"Minutes",
+						"Seconds",
+					},
+				},
+
+				SecondsFormatterRounding = {
+					fields = {
+						"Truncate",
 					},
 				},
 
