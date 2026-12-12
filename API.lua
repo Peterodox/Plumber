@@ -226,7 +226,7 @@ do  -- String
 	end
 
 
-	API.StripHyperlinks = C_StringUtil and C_StringUtil.StripHyperlinks or StripHyperlinks;
+	API.StripHyperlinks = C_StringUtil.StripHyperlinks;
 end
 
 do  -- DEBUG
@@ -354,6 +354,8 @@ do  -- Color
 end
 
 do  -- Time
+	-- [TO-DO] Looking into C_Intl for time to date.
+
 	local D_DAYS = D_DAYS or "%d |4Day:Days;";
 	local D_HOURS = D_HOURS or "%d |4Hour:Hours;";
 	local D_MINUTES = D_MINUTES or "%d |4Minute:Minutes;";
@@ -508,18 +510,6 @@ do  -- Time
 		end
 	end
 
-	local function IsLeftTimeFuture(time1, time2, i)
-		if not time1[i] then return false end;
-
-		if time1[i] > time2[i] then
-			return true;
-		elseif time1[i] == time2[i] then
-			return IsLeftTimeFuture(time1, time2, i + 1);
-		else
-			return false
-		end
-	end
-
 	local function GetNumDaysToDate(year, month, day)
 		local numDays = day;
 
@@ -582,7 +572,7 @@ do  -- Time
 		return text
 	end
 
-	local PATTERN_DAYS = WrapNumberWithBrackets(DAYS_ABBR);
+	--local PATTERN_DAYS = WrapNumberWithBrackets(DAYS_ABBR);
 	local PATTERN_HOURS = WrapNumberWithBrackets(HOURS_ABBR);
 	local PATTERN_MINUTES = WrapNumberWithBrackets(MINUTES_ABBR);
 	local PATTERN_SECONDS = WrapNumberWithBrackets(SECONDS_ABBR);
@@ -606,6 +596,38 @@ do  -- Time
 		month = tonumber(month);
 		local monthName = CALENDAR_FULLDATE_MONTH_NAMES[month];
 		return string.format(L["Format Month Day"], monthName, day);
+	end
+
+
+	local AuraDurationFormatter;
+
+	---Convert seconds/milliseconds into Blizzard buff format: Hr/Min/Sec threshold: 2 H / 90 s
+	---@param seconds number
+	---@param isMilliseconds any
+	function API.FormatBuffDuration(seconds, isMilliseconds)
+		if not AuraDurationFormatter then
+			-- Copied from Blizzard_AuraContainerShared.lua (DefaultAuraDurationFormatter)
+			AuraDurationFormatter = C_StringUtil.CreateSecondsFormatter();
+			local maxIntervalSecondsMultiplier = 1.5;
+			local maxIntervalCurve = C_CurveUtil.CreateCurve();
+			maxIntervalCurve:SetType(Enum.LuaCurveType.Step);
+			maxIntervalCurve:AddPoint(0, Enum.SecondsFormatterInterval.Seconds);
+			maxIntervalCurve:AddPoint(1 + (maxIntervalSecondsMultiplier * 60), Enum.SecondsFormatterInterval.Minutes);
+			maxIntervalCurve:AddPoint(1 + (maxIntervalSecondsMultiplier * 3600), Enum.SecondsFormatterInterval.Hours);
+			maxIntervalCurve:AddPoint(1 + (maxIntervalSecondsMultiplier * 86400), Enum.SecondsFormatterInterval.Days);
+
+			AuraDurationFormatter:SetDefaultAbbreviation(Enum.SecondsFormatterAbbreviation.OneLetter);
+			AuraDurationFormatter:SetRounding(Enum.SecondsFormatterRounding.Truncate);
+			AuraDurationFormatter:SetCanRoundUpLastUnit(true);
+			AuraDurationFormatter:SetMinInterval(Enum.SecondsFormatterInterval.Seconds);
+			AuraDurationFormatter:SetMaxIntervalCurve(maxIntervalCurve);
+			AuraDurationFormatter:SetDesiredUnitCount(1);
+		end
+		if isMilliseconds then
+			return AuraDurationFormatter:Format(seconds/1000);
+		else
+			return AuraDurationFormatter:Format(seconds);
+		end
 	end
 end
 
@@ -4323,6 +4345,23 @@ do  -- Macro Util
 		end
 		return quality
 	end
+
+
+	local TwoTierCraftingItems = {};
+
+	---Determine if the crafting item is using the 2-tier instead of 3/5-tier qualities.
+	function API.DoesCraftingQualityHaveTwoTiers(itemID)
+		if TwoTierCraftingItems[itemID] == nil then
+			local info = C_TradeSkillUI.GetItemReagentQualityInfo(itemID);
+			if info and info.icon and find(info.icon, "[Qq]uality%-12") then
+				TwoTierCraftingItems[itemID] = true;
+			else
+				TwoTierCraftingItems[itemID] = false;
+			end
+		end
+		return TwoTierCraftingItems[itemID];
+	end
+
 
 	function API.GetPetNameAndUsability(speciesID, checkUsability)
 		local name = speciesID and WoWAPI.GetPetInfoBySpeciesID(speciesID);

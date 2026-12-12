@@ -9,6 +9,7 @@ local API = addon.API;
 local L = addon.L;
 local CallbackRegistry = addon.CallbackRegistry;
 local CooldownUtil = addon.CooldownUtil;
+local MacroModifier = addon.MacroModifier; ---@type PlumberMacroModifier
 
 local tinsert = table.insert;
 local InCombatLockdown = InCombatLockdown;
@@ -17,7 +18,9 @@ local GetCVarBool = C_CVar.GetCVarBool;
 local GetItemCount = C_Item.GetItemCount;
 local PlayerHasToy = PlayerHasToy or API.Nop;
 local C_PetJournal = C_PetJournal;
+local GetSpellCastCount = C_Spell.GetSpellCastCount;
 local GetSpellTexture = C_Spell.GetSpellTexture;
+local IsConsumableSpell = C_Spell.IsConsumableSpell;
 local IsSpellDataCached = C_Spell.IsSpellDataCached;
 local GetItemCraftingQuality = API.GetItemCraftingQuality;
 local CanPlayerPerformAction = API.CanPlayerPerformAction;
@@ -48,6 +51,7 @@ local UseSpellID = {
 
 
 local IS_CLASSIC = addon.IS_CLASSIC;
+local CHECK_SPELL_REAGENT = not (addon.IS_RETAIL or addon.IS_MISTS);
 local ACTION_BUTTON_SIZE = 45;
 local NUMBER_FONT_OFFSET = 5;
 if IS_CLASSIC then
@@ -110,6 +114,9 @@ do --SpellFlyout Main
 			self:UpdateItemCooldowns();
 		elseif event == "BAG_UPDATE_DELAYED" then
 			self:UpdateItemCount();
+			if CHECK_SPELL_REAGENT then
+				self:UpdateSpellCastCount();
+			end
 		end
 	end
 	SpellFlyout:SetScript("OnEvent", SpellFlyout.OnEvent);
@@ -234,6 +241,7 @@ do --SpellFlyout Main
 
 			if anySpell then
 				self:UpdateSpellCooldowns();
+				self:UpdateSpellCastCount();
 			end
 			if anyItem then
 				self:UpdateItemCooldowns();
@@ -271,6 +279,14 @@ do --SpellFlyout Main
 	function SpellFlyout:UpdateItemCount()
 		if self.ItemButtons then
 			for i, button in ipairs(self.ItemButtons) do
+				button:UpdateCount();
+			end
+		end
+	end
+
+	function SpellFlyout:UpdateSpellCastCount()
+		if self.SpellButtons then
+			for i, button in ipairs(self.SpellButtons) do
 				button:UpdateCount();
 			end
 		end
@@ -342,7 +358,7 @@ do  --VisualButtonMixin
 				self.tooltipMethod = "SetItemByID";
 			end
 			local craftingQuality = GetItemCraftingQuality(self.id);
-			self:SetCraftingQuality(craftingQuality);
+			self:SetCraftingQuality(craftingQuality, self.id);
 		elseif self.actionType == "profession" then
 			self:SetPrimaryProfession(action.id);
 		elseif self.actionType == "mount" then
@@ -369,7 +385,34 @@ do  --VisualButtonMixin
 			else
 				self.Count:SetText(nil);
 			end
+			self.Count:SetTextColor(1, 1, 1);
 			self:SetUsableVisual(count > 0);
+		elseif CHECK_SPELL_REAGENT and self.actionType == "spell" then
+			self:UpdateSpellCastCount();
+		end
+	end
+
+	function VisualButtonMixin:UpdateSpellCastCount()
+		local count = self.id and IsConsumableSpell(self.id) and GetSpellCastCount(self.id);
+		--print(C_Spell.GetSpellName(self.id), count);
+		if count then
+			self.Count:SetText(count);
+			local isUsable = C_Spell.IsSpellUsable(self.id);
+			self:SetUsableVisual(count > 0 or isUsable);
+			if count > 0 then
+				self.Count:SetTextColor(1, 1, 1);
+			else
+				if isUsable then
+					-- No sure how the Reagent Economy legacy talent in Forever affects this API.
+					-- So we hide the Count if player doesn't have the reagent but spell is usable.
+					self.Count:SetText(nil);
+				else
+					self.Count:SetTextColor(0.5, 0.5, 0.5);
+				end
+			end
+		else
+			self.Count:SetText(nil);
+			self:SetUsableVisual(true);
 		end
 	end
 
@@ -385,22 +428,29 @@ do  --VisualButtonMixin
 		end
 	end
 
-	function VisualButtonMixin:SetCraftingQuality(quality)
+	function VisualButtonMixin:SetCraftingQuality(quality, itemID)
 		if quality then
 			self.IconOverlay:Show();
-			if quality == 1 then
-				self.IconOverlay:SetTexCoord(0/512, 48/512, 144/512, 192/512);
-			elseif quality == 2 then
-				self.IconOverlay:SetTexCoord(48/512, 96/512, 144/512, 192/512);
-			elseif quality == 3 then
-				self.IconOverlay:SetTexCoord(96/512, 144/512, 144/512, 192/512);
-			elseif quality == 4 then
-				self.IconOverlay:SetTexCoord(144/512, 192/512, 144/512, 192/512);
-			elseif quality == 5 then
-				self.IconOverlay:SetTexCoord(192/512, 240/512, 144/512, 192/512);
+			if (quality == 1 or quality == 2) and API.DoesCraftingQualityHaveTwoTiers(itemID) then
+				if quality == 1 then
+					self.IconOverlay:SetTexCoord(240/512, 288/512, 144/512, 192/512);
+				elseif quality == 2 then
+					self.IconOverlay:SetTexCoord(288/512, 336/512, 144/512, 192/512);
+				end
 			else
-				self.IconOverlay:Hide();
-				return
+				if quality == 1 then
+					self.IconOverlay:SetTexCoord(0/512, 48/512, 144/512, 192/512);
+				elseif quality == 2 then
+					self.IconOverlay:SetTexCoord(48/512, 96/512, 144/512, 192/512);
+				elseif quality == 3 then
+					self.IconOverlay:SetTexCoord(96/512, 144/512, 144/512, 192/512);
+				elseif quality == 4 then
+					self.IconOverlay:SetTexCoord(144/512, 192/512, 144/512, 192/512);
+				elseif quality == 5 then
+					self.IconOverlay:SetTexCoord(192/512, 240/512, 144/512, 192/512);
+				else
+					self.IconOverlay:Hide();
+				end
 			end
 		else
 			self.IconOverlay:Hide();
@@ -428,6 +478,7 @@ do  --VisualButtonMixin
 				tooltip[self.tooltipMethod](tooltip, self.id);
 			end
 			tooltip:Show();
+			MacroModifier:SetSpecialItemTooltip(tooltip, self.id);
 			self.UpdateTooltip = self.ShowTooltip;
 			return true
 		elseif self.tooltipText then
@@ -741,6 +792,8 @@ do  --SecureControllerPool
 							button:SetAttribute("macrotext", macroText);
 						end
 
+						button:SetAttribute("keepFlyoutOpen", self:GetAttribute("keepFlyoutOpen"..i));
+
 						button:SetFrameLevel(10);
 						button:ClearAllPoints();
 						h = h + 1;
@@ -815,7 +868,10 @@ do  --SecureControllerPool
 					handler:SetAttribute("runMacroByName"..i, nil);
 				end
 
-				if appendedMacro then
+				local keepFlyoutOpen = action.actionType == "item" and MacroModifier:ShouldKeepFlyoutOpenAfterClicks(action.id);
+				handler:SetAttribute("keepFlyoutOpen"..i, keepFlyoutOpen);
+
+				if appendedMacro and not keepFlyoutOpen then
 					handler:SetAttribute("customMacroText"..i, (action.macroText or "")..appendedMacro);
 				else
 					handler:SetAttribute("customMacroText"..i, action.macroText);
@@ -862,18 +918,6 @@ do  --SecureControllerPool
 		return self.clickToCloseMacro
 	end
 
-	function SecureControllerPool:CreateClickHandler(id)
-		local name = VIRTUAL_BUTTON_NAME..id;
-		local handler = CreateFrame("Button", name, UIParent, "SecureHandlerClickTemplate");
-		handler:Hide();
-		handler:SetPoint("TOPLEFT", UIParent, "TOPLEFT", 0, 0);
-		handler:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", 0, 0);
-		self:SetupHandler(handler);
-		handler:SetID(id);
-		return handler
-	end
-
-
 	function SpellFlyout:ReleaseClickHandlers()
 		SecureControllerPool:ReleaseClickHandlers();
 	end
@@ -898,9 +942,10 @@ do  --SecureControllerPool
 		return body, anyChange
 	end
 
-	function SpellFlyout:Close()
+	function SpellFlyout:TryClose()
 		if not InCombatLockdown() then
-			if SecureRootContainer:IsShown() then
+			-- Don't close the flyout if hovered by cursor
+			if SecureRootContainer:IsShown() and not SpellFlyout:IsMouseOver() then
 				SecureRootContainer:Hide();
 			end
 		end
@@ -930,9 +975,11 @@ do  --SecureHandler
 	ActionButtonPool.actionButtons = {};
 	ActionButtonPool.visualButtons = {};
 
-	local function ActionButton_PostClick()
+	local function ActionButton_PostClick(self)
 		if CLOSE_AFTER_CLICK and not InCombatLockdown() then
-			SecureRootContainer:Hide();
+			if self:GetAttribute("keepFlyoutOpen") ~= true then
+				SecureRootContainer:Hide();
+			end
 		end
 	end
 

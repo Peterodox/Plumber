@@ -67,9 +67,6 @@ local function Anim_ShiftAndFadeOutButton_OnUpdate(self, elapsed)
 end
 
 
-local IsMidnightCrafting = {}; -- Midnight crafting items use different crafting quality icons
-
-
 ---@class LootUI_ItemFrame
 local ItemFrameMixin = {};
 
@@ -141,18 +138,12 @@ function ItemFrameMixin:SetIcon(texture, data)
 					f.IconOverlay:Show();
 					self:SetBorderColor(1, 195/255, 41/255);
 				elseif data.craftQuality and data.craftQuality ~= 0 then
+					local isTwoTierSystem; -- Midnight consumable items use different crafting quality icons
 					if (data.craftQuality == 1 or data.craftQuality == 2) then
-						if IsMidnightCrafting[data.id] == nil then
-							local info = C_TradeSkillUI.GetItemReagentQualityInfo(data.id);
-							if info and info.icon and string.find(info.icon, "[Qq]uality%-12") then
-								IsMidnightCrafting[data.id] = true;
-							else
-								IsMidnightCrafting[data.id] = false;
-							end
-						end
+						isTwoTierSystem = API.DoesCraftingQualityHaveTwoTiers(data.id);
 					end
 
-					if IsMidnightCrafting[data.id] then
+					if isTwoTierSystem then
 						f.IconOverlay:SetTexCoord((data.craftQuality + 1) * 0.125, (data.craftQuality + 2) * 0.125, 0.125, 0.25);
 					else
 						f.IconOverlay:SetTexCoord((data.craftQuality - 1) * 0.125, data.craftQuality * 0.125, 0, 0.125);

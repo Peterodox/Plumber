@@ -19,6 +19,7 @@ local API = addon.API;
 local CallbackRegistry = addon.CallbackRegistry;
 --local SpellFlyout = addon.SpellFlyout;  --Unused, Insecure
 local SecureSpellFlyout = addon.SecureSpellFlyout;
+local MacroModifier = addon.MacroModifier; ---@type PlumberMacroModifier
 local GetDBValue = addon.GetDBValue;
 
 local find = string.find;
@@ -1199,7 +1200,7 @@ do  --MacroInterpreter
 					if id and DoesItemReallyExist(id) then
 						name = GetItemNameByID(id);
 						icon = GetItemIconByID(id);
-						macroText = format("/use \"item:%d\"", id);
+						macroText = MacroModifier:GetItemMacroText(id);
 						craftingQuality = GetItemCraftingQuality(id);
 						if name and craftingQuality then
 							name = format("%s T%s", name, craftingQuality);
@@ -1978,7 +1979,7 @@ do  --DrawerUpdator
 	function DrawerUpdator:UpdateDrawers()
 		self.drawerDirty = false;
 		EL:UpdateDrawers();
-		SecureSpellFlyout:Close();
+		SecureSpellFlyout:TryClose();
 		--print("DRAWER UPDATED")
 	end
 

@@ -676,6 +676,8 @@ L["ModuleDescription DrawerMacro"] = "Create a custom flyout menu to manage your
 L["No Slot For New Character Macro Alert"] = "You need to have a spare Character Specific Macro slot to complete this action.";
 L["Unknown Pet"] = "Unknown Pet";
 L["Unknown Macro"] = "Unknown Macro";
+L["Apply To Main Hand"] = "Apply to Main Hand"; -- Apply an item (such as temp enchant) to main hand.
+L["Apply To Off Hand"] = "Apply to Off Hand";
 
 
 --New Expansion Landing Page

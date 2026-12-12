@@ -359,6 +359,7 @@ stds.wow = {
 		"IsMouseButtonDown",
 		"IsMouselooking",
 		"IsModifiedClick",
+		"IsModifierKeyDown",
 		"IsMounted",
 		"IsPlayerMoving",
 		"IsPlayerSpell",
@@ -721,6 +722,12 @@ stds.wow = {
 			},
 		},
 
+		C_CurveUtil = {
+			fields = {
+				"CreateCurve",
+			},
+		},
+
 		C_CVar = {
 			fields = {
 				"GetCVar",
@@ -899,6 +906,7 @@ stds.wow = {
 				"GetItemStats",
 				"GetItemSubClassInfo",
 				"GetItemUpgradeInfo",
+				"GetWeaponEnchantInfo",
 				"IsCosmeticItem",
 				"IsDecorItem",
 				"IsDressableItemByID",
@@ -1006,6 +1014,7 @@ stds.wow = {
 		C_PaperDollInfo = {
 			fields = {
 				"CanCursorCanGoInSlot",
+				"GetTemporaryEnchantmentInfo",
 				"IsRangedSlotShown",
 			},
 		},
@@ -1189,6 +1198,7 @@ stds.wow = {
 		C_Spell = {
 			fields = {
 				"DoesSpellExist",
+				"GetSpellCastCount",
 				"GetSpellCharges",
 				"GetSpellCooldown",
 				"GetSpellCooldownDuration",
@@ -1198,6 +1208,7 @@ stds.wow = {
 				"GetSpellName",
 				"GetSpellSubtext",
 				"GetSpellTexture",
+				"IsConsumableSpell",
 				"IsSpellDataCached",
 				"IsSpellUsable",
 				"PickupSpell",
@@ -1216,6 +1227,7 @@ stds.wow = {
 
 		C_StringUtil = {
 			fields = {
+				"CreateSecondsFormatter",
 				"StripHyperlinks",
 			},
 		},
@@ -1516,6 +1528,13 @@ stds.wow = {
 					},
 				},
 
+				ItemEnchantType = {
+					fields = {
+						"Temporary",
+						"Imbue",
+					},
+				},
+
 				ItemSlotFilterType = {
 					fields = {
 						"NoFilter",
@@ -1525,6 +1544,12 @@ stds.wow = {
 				LootMethod = {
 					fields = {
 						"Masterlooter",
+					},
+				},
+
+				LuaCurveType = {
+					fields = {
+						"Step",
 					},
 				},
 
@@ -1567,6 +1592,27 @@ stds.wow = {
 						"Recurring",
 						"Threat",
 						"WorldQuest",
+					},
+				},
+
+				SecondsFormatterAbbreviation = {
+					fields = {
+						"OneLetter",
+					},
+				},
+
+				SecondsFormatterInterval = {
+					fields = {
+						"Days",
+						"Hours",
+						"Minutes",
+						"Seconds",
+					},
+				},
+
+				SecondsFormatterRounding = {
+					fields = {
+						"Truncate",
 					},
 				},
 
