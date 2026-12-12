@@ -1198,6 +1198,7 @@ stds.wow = {
 		C_Spell = {
 			fields = {
 				"DoesSpellExist",
+				"GetSpellCastCount",
 				"GetSpellCharges",
 				"GetSpellCooldown",
 				"GetSpellCooldownDuration",
@@ -1207,6 +1208,7 @@ stds.wow = {
 				"GetSpellName",
 				"GetSpellSubtext",
 				"GetSpellTexture",
+				"IsConsumableSpell",
 				"IsSpellDataCached",
 				"IsSpellUsable",
 				"PickupSpell",

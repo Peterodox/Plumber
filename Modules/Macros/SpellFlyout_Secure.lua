@@ -18,7 +18,9 @@ local GetCVarBool = C_CVar.GetCVarBool;
 local GetItemCount = C_Item.GetItemCount;
 local PlayerHasToy = PlayerHasToy or API.Nop;
 local C_PetJournal = C_PetJournal;
+local GetSpellCastCount = C_Spell.GetSpellCastCount;
 local GetSpellTexture = C_Spell.GetSpellTexture;
+local IsConsumableSpell = C_Spell.IsConsumableSpell;
 local IsSpellDataCached = C_Spell.IsSpellDataCached;
 local GetItemCraftingQuality = API.GetItemCraftingQuality;
 local CanPlayerPerformAction = API.CanPlayerPerformAction;
@@ -49,6 +51,7 @@ local UseSpellID = {
 
 
 local IS_CLASSIC = addon.IS_CLASSIC;
+local CHECK_SPELL_REAGENT = not (addon.IS_RETAIL or addon.IS_MISTS);
 local ACTION_BUTTON_SIZE = 45;
 local NUMBER_FONT_OFFSET = 5;
 if IS_CLASSIC then
@@ -111,6 +114,9 @@ do --SpellFlyout Main
 			self:UpdateItemCooldowns();
 		elseif event == "BAG_UPDATE_DELAYED" then
 			self:UpdateItemCount();
+			if CHECK_SPELL_REAGENT then
+				self:UpdateSpellCastCount();
+			end
 		end
 	end
 	SpellFlyout:SetScript("OnEvent", SpellFlyout.OnEvent);
@@ -235,6 +241,7 @@ do --SpellFlyout Main
 
 			if anySpell then
 				self:UpdateSpellCooldowns();
+				self:UpdateSpellCastCount();
 			end
 			if anyItem then
 				self:UpdateItemCooldowns();
@@ -272,6 +279,14 @@ do --SpellFlyout Main
 	function SpellFlyout:UpdateItemCount()
 		if self.ItemButtons then
 			for i, button in ipairs(self.ItemButtons) do
+				button:UpdateCount();
+			end
+		end
+	end
+
+	function SpellFlyout:UpdateSpellCastCount()
+		if self.SpellButtons then
+			for i, button in ipairs(self.SpellButtons) do
 				button:UpdateCount();
 			end
 		end
@@ -370,7 +385,34 @@ do  --VisualButtonMixin
 			else
 				self.Count:SetText(nil);
 			end
+			self.Count:SetTextColor(1, 1, 1);
 			self:SetUsableVisual(count > 0);
+		elseif CHECK_SPELL_REAGENT and self.actionType == "spell" then
+			self:UpdateSpellCastCount();
+		end
+	end
+
+	function VisualButtonMixin:UpdateSpellCastCount()
+		local count = self.id and IsConsumableSpell(self.id) and GetSpellCastCount(self.id);
+		--print(C_Spell.GetSpellName(self.id), count);
+		if count then
+			self.Count:SetText(count);
+			local isUsable = C_Spell.IsSpellUsable(self.id);
+			self:SetUsableVisual(count > 0 or isUsable);
+			if count > 0 then
+				self.Count:SetTextColor(1, 1, 1);
+			else
+				if isUsable then
+					-- No sure how the Reagent Economy legacy talent in Forever affects this API.
+					-- So we hide the Count if player doesn't have the reagent but spell is usable.
+					self.Count:SetText(nil);
+				else
+					self.Count:SetTextColor(0.5, 0.5, 0.5);
+				end
+			end
+		else
+			self.Count:SetText(nil);
+			self:SetUsableVisual(true);
 		end
 	end
 
