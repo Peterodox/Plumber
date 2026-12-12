@@ -226,7 +226,7 @@ do  -- String
 	end
 
 
-	API.StripHyperlinks = C_StringUtil and C_StringUtil.StripHyperlinks or StripHyperlinks;
+	API.StripHyperlinks = C_StringUtil.StripHyperlinks;
 end
 
 do  -- DEBUG
