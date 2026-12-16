@@ -42,7 +42,7 @@ local HolidayItems = {
 	midsummer = 23247,          --Burning Blossom
 	brewfest = 37829,           --Brewfest Prize Token
 	hallowsendend = 33226,      --Tricky Treat
-	--winterveil
+	winterveil = 264162,		--Enchanted Snowflake (12.1.7)
 };
 
 local Def = {
