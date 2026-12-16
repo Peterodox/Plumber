@@ -304,7 +304,7 @@ do  -- Blizzard Frame Modification
 	function Mod.Transmog_OnLoad()
 		if Mod.loaded then return end;
 		Mod.loaded = true;
-		Mod.FlagTransmogFrameOpenedByPlumber();
+
 		TransmogFrame:HookScript("OnShow", Mod.SwitchMode);
 		if TransmogFrame:IsShown() then
 			Mod.SwitchMode();
@@ -362,7 +362,7 @@ do  -- Blizzard Frame Modification
 	function Mod.FlagTransmogFrameOpenedByPlumber()
 		if not Mod.openedByPlumber then
 			Mod.openedByPlumber = true;
-			C_Timer.After(1.0, function()
+			C_Timer.After(0.1, function()
 				Mod.openedByPlumber = false;
 			end);
 		end
@@ -414,6 +414,7 @@ do  --SecureHandler
 		end
 
 		if TransmogFrame then
+			Mod.FlagTransmogFrameOpenedByPlumber();
 			Mod.Transmog_OnLoad();
 
 			self:SetScript("PreClick", function()
