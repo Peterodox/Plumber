@@ -398,17 +398,23 @@ do  --VisualButtonMixin
 		if count then
 			self.Count:SetText(count);
 			local isUsable = C_Spell.IsSpellUsable(self.id);
-			self:SetUsableVisual(count > 0 or isUsable);
-			if count > 0 then
-				self.Count:SetTextColor(1, 1, 1);
-			else
-				if isUsable then
-					-- No sure how the Reagent Economy legacy talent in Forever affects this API.
-					-- So we hide the Count if player doesn't have the reagent but spell is usable.
-					self.Count:SetText(nil);
+			if API.Secret_CanAccess(count) then
+				self:SetUsableVisual(count > 0 or isUsable);
+				if count > 0 then
+					self.Count:SetTextColor(1, 1, 1);
 				else
-					self.Count:SetTextColor(0.5, 0.5, 0.5);
+					if isUsable then
+						-- No sure how the Reagent Economy legacy talent in Forever affects this API.
+						-- So we hide the Count if player doesn't have the reagent but spell is usable.
+						self.Count:SetText(nil);
+					else
+						self.Count:SetTextColor(0.5, 0.5, 0.5);
+					end
 				end
+			else
+				self:SetUsableVisual(isUsable);
+				self.Count:SetText(count);
+				self.Count:SetTextColor(1, 1, 1);
 			end
 		else
 			self.Count:SetText(nil);
