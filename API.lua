@@ -4570,10 +4570,11 @@ do  -- Delves
 	end
 	API.IsInDelves = IsInDelves;
 
-	function API.DisplayDelvesGreatVaultTooltip(owner, tooltip, index, level, id, progressDelta)
+	function API.DisplayDelvesGreatVaultTooltip(owner, tooltip, index, level, id, progressDelta, useHardcodeItemLevel)
 		--Set the tooltip owner prior to this
 		--for Delves, level is the tier number
 
+		local needUpdate;
 
 		if level == 0 then
 			GameTooltip_SetTitle(tooltip, WEEKLY_REWARDS_UNLOCK_REWARD);
@@ -4598,10 +4599,29 @@ do  -- Delves
 		else
 			GameTooltip_SetTitle(tooltip, WEEKLY_REWARDS_CURRENT_REWARD);
 
-			local itemLevel = API.GetDelvesGreatVaultItemLevel(level, id);
-
+			local itemLevel, upgradeItemLevel;
 			local nextLevel = level + 1;
-			local upgradeItemLevel = API.GetDelvesGreatVaultItemLevel(nextLevel, id, true);
+
+			if useHardcodeItemLevel then
+				itemLevel = API.GetDelvesGreatVaultItemLevel(level, id);
+				upgradeItemLevel = API.GetDelvesGreatVaultItemLevel(nextLevel, id, true);
+			else
+				local itemLink, upgradeItemLink = C_WeeklyRewards.GetExampleRewardItemHyperlinks(id);
+				if itemLink and itemLink ~= "" then
+					itemLevel = C_Item.GetDetailedItemLevelInfo(itemLink);
+					if not (itemLevel and itemLevel > 0) then
+						needUpdate = true;
+					end
+				else
+					needUpdate = true;
+				end
+				if upgradeItemLink and upgradeItemLink ~= "" then
+					upgradeItemLevel = C_Item.GetDetailedItemLevelInfo(upgradeItemLink);
+					if not (upgradeItemLevel and upgradeItemLevel > 0) then
+						needUpdate = true;
+					end
+				end
+			end
 
 			if level > 0 and itemLevel then
 				GameTooltip_AddNormalLine(tooltip, string.format(WEEKLY_REWARDS_ITEM_LEVEL_WORLD, itemLevel, level));
@@ -4618,6 +4638,7 @@ do  -- Delves
 		end
 
 		tooltip:Show();
+		return needUpdate;
 	end
 
 	function API.AddGreatVaultWorldProgressToTooltip(tooltip, threshold)

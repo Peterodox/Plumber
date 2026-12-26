@@ -13,6 +13,7 @@ local GreatVaultFrame;
 local BUTTON_WIDTH, BUTTON_HEIGHT = 64, 32;
 local GAP_H = 2;
 local GAP_V = 8;
+local USE_HARDCODED_ITEM_LEVEL = not addon.IS_12_2_0; -- Hack for certain shenanigans
 
 
 local function ShowGreatVaultUI()
@@ -169,7 +170,7 @@ do
 					if activityInfo then
 						itemLevel, upgradeItemLevel, itemLink = nil, nil, nil;
 
-						if row == 3 then
+						if USE_HARDCODED_ITEM_LEVEL and row == 3 then
 							itemLevel = API.GetDelvesGreatVaultItemLevel(activityInfo.level, activityInfo.id);
 						end
 
@@ -302,6 +303,7 @@ function LandingPageUtil.CreateGreatVaultFrame(parent)
 		"IsCompletedAtHeroicLevel",
 		"AddTopRunsToTooltip",
 		"AddRaidCompletionInfoToGameTooltip",
+		"AddWorldRunsToTooltip",
 		"GetRaidName",
 		"HandlePreviewWorldRewardTooltip",
 		"HandlePreviewRaidRewardTooltip",
@@ -317,10 +319,15 @@ function LandingPageUtil.CreateGreatVaultFrame(parent)
 
 		if self.info.type == Enum.WeeklyRewardChestThresholdType.World then
 			tooltip:SetOwner(self, "ANCHOR_RIGHT", 0, 0);
-			API.DisplayDelvesGreatVaultTooltip(self, tooltip, self.col, self.info.level, self.info.id, self.progressDelta);
+			local needUpdate = API.DisplayDelvesGreatVaultTooltip(self, tooltip, self.col, self.info.level, self.info.id, self.progressDelta, USE_HARDCODED_ITEM_LEVEL);
 			if API.AddGreatVaultWorldProgressToTooltip(tooltip, self.info.threshold) then
 				--Use new Blizzard API instead of our local AddRecentDelvesRecordsToTooltip()
 				tooltip:Show();
+			end
+			if needUpdate then
+				self.UpdateTooltip = self.ShowTooltip;
+			else
+				self.UpdateTooltip = nil;
 			end
 		else
 			BlizzardMixin.OnEnter(self);
