@@ -2632,7 +2632,7 @@ function InitializeModule()
 		for _, info in ipairs(HolidayInfo) do
 			local key = info:GetKey();
 			local itemID = HolidayItems[key];
-			if itemID then
+			if itemID and API.DoesItemReallyExist(itemID) then
 				table.insert(CurrentPinnedItems, 1, itemID);
 				--[[
 				local expirationText = info:GetEndTimeString();
