@@ -569,7 +569,7 @@ do
 	addon.IS_MODERN = addon.IS_RETAIL or addon.IS_FOREVER;
 	addon.IS_CLASSIC = not addon.IS_MODERN;
 
-	addon.IS_12_1_0 = IsToCVersionEqualOrNewerThan(120100);
+	addon.IS_12_2_0 = IsToCVersionEqualOrNewerThan(120200);
 
 
 	function addon.GetLastLoginTime()

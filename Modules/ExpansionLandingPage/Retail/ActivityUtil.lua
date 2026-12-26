@@ -411,6 +411,7 @@ do  --DynamicQuestDataProvider  Dynamic Quests are acquired using Game API, inst
 
 		[2393] = {  --Silvermoon
 			--Weekly Meta (https://www.wowhead.com/quests/midnight/meta-quests#0+1+13;name=Midnight%3A)
+			{name = "Trailing Xal'atath", questID = 98172, shownIfOnQuest = true},
 			{name = "Midnight: Vaults of Atal'Utek", questID = 98232, shownIfOnQuest = true},
 			{name = "Midnight: Abundance", questID = 93890, shownIfOnQuest = true},
 			{name = "Midnight: Arcantina", questID = 93767, shownIfOnQuest = true},
@@ -447,7 +448,7 @@ do  --DynamicQuestDataProvider  Dynamic Quests are acquired using Game API, inst
 	};
 
 	if addon.IS_12_1_0 then
-		table.insert(MapQuests[2393], 1, {name = "Trailing Xal'atath", questID = 98172});
+
 	end
 
 	local DynamicQuestMaps = {
