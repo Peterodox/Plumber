@@ -243,6 +243,7 @@ do  --Display
 			self.useDynamicPosition = true;
 		end
 	end
+	Display.interactIconGetter = SoftInteractIconGetters.Blizzard;
 
 	function Display:OnShow()
 		if Settings.showCastBar and not self:ShouldHideIcon() then
