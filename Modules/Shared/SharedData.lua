@@ -6,7 +6,7 @@ local API = addon.API;
 do  --Item Upgrade Track
 	local ItemUpgradeConstant = {
 		BaseCurrencyID = 3008,      --Flightstones (This type of currency is retired in Midnight)
-		CatalystCurrencyID = 3378;  --Item conversion   /dump ItemInteractionFrame.currencyTypeId
+		CatalystCurrencyID = 3465;  --Item conversion   /dump ItemInteractionFrame.currencyTypeId
 		DelveWeeklyStashCurrencyID = 3347,
 		RadiantEchoItemID = 246771, --Retired in Midnight
 
@@ -16,12 +16,12 @@ do  --Item Upgrade Track
 			--CategoryID ~= 142
 			--From high tier to low
 
-			--12.0.1
-			3347,   --Myth
-			3345,   --Hero    (M, M7+)
-			3343,   --Champion     (H, M2)
-			3341,   --Veteran    (N, M0)
-			3383,   --Adventurer (LFR, H)
+			--12.1.7
+			3446,   --Myth
+			3445,   --Hero    (M, M7+)
+			3444,   --Champion     (H, M2)
+			3443,   --Veteran    (N, M0)
+			3442,   --Adventurer (LFR, H)
 		},
 
 		CrestSources = {
@@ -33,15 +33,15 @@ do  --Item Upgrade Track
 		};
 	};
 
-	if addon.IS_12_1_0 then
-		ItemUpgradeConstant.CatalystCurrencyID = 3465; -- Venomblight Manaflux
+	if addon.IS_12_2_0 then
+		ItemUpgradeConstant.CatalystCurrencyID = 3585; --Ordered Manaflux
 
-		ItemUpgradeConstant.Crests = {
-			3446,
-			3445,
-			3444,
-			3443,
-			3442,
+		ItemUpgradeConstant.Crests = { --Prismcrest
+			3602,
+			3600,
+			3598,
+			3604,
+			3596,
 		};
 	end
 

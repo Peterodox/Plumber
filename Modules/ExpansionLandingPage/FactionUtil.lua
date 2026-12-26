@@ -85,6 +85,15 @@ local OverrideFactionInfo = {
 		barColor = {251/255, 137/255, 119/255},
 	},
 
+	[2810] = {	--The Radiant Core
+		barColor = {0, 191/255, 224/255},
+		rewardQuestID = 96795,
+	},
+
+	[2841] = {	--Twilight Combatant's Journey
+		barColor = {193/255, 168/255, 113/255},
+	},
+
 	---- TWW ----
 	[2570] = {  --Hallowfall Arathi
 		barColor = {244/255, 186/255, 130/255},
@@ -169,13 +178,10 @@ local Seasonal = {
 	Prey = 2808,
 };
 
---[[
-if addon.IS_12_1_0 then
-	-- Reserved for MID Season 3
-	Seasonal.Delves = 2796;
-	Seasonal.Prey = 2808;
+if addon.IS_12_2_0 then
+	Seasonal.Delves = 2839;
+	Seasonal.Prey = 2843; -- Preystalker's Journey
 end
---]]
 
 for k, factionID in pairs(Seasonal) do
 	if not OverrideFactionInfo[factionID] then
@@ -189,6 +195,7 @@ do  --Layout MID
 		Prey = {factionID = Seasonal.Prey},		--Prey
 
 		Delves = {factionID = Seasonal.Delves,	--Delves
+			postSpacer = true,
 			subFactions = {
 				{factionID = 2744, creatureDisplayID = 26365, playerCompanionID = 2},     --Valeera Sanguinar. Get playerCompanionID from C_MajorFactions.GetMajorFactionData(C_DelvesUI.GetDelvesFactionForSeason())
 			},
@@ -211,6 +218,12 @@ do  --Layout MID
 				{factionID = 2838, iconFileID = 2914897}, -- Aqir Research Enclave
 			},
 		},
+
+		RadiantCore = {factionID = 2810, -- The Radiant Core
+			--postSpacer = true,
+		},
+
+		TwilightCombatant = {factionID = 2841}, -- Twilight Combatant's Journey
 	};
 
 	local MajorFactionLayout = {
@@ -240,6 +253,21 @@ do  --Layout MID
 			},
 		},
 	};
+
+	if addon.IS_12_2_0 then
+		MajorFactionLayout[1] = {
+			MajorFactionEntry.RadiantCore,
+			MajorFactionEntry.Prey,
+			MajorFactionEntry.Delves,
+			MajorFactionEntry.TwilightCombatant,
+		};
+		MajorFactionLayout[2] = {
+			MajorFactionEntry.Zuljarra,
+			MajorFactionEntry.Kindojan,
+			MajorFactionEntry.RitualSites,
+			MajorFactionEntry.OpenWorldPVP,
+		};
+	end
 
 	LandingPageUtil.AddExpansionData(12, "factionLayout", MajorFactionLayout);
 

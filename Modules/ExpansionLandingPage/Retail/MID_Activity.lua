@@ -563,9 +563,8 @@ local ActivityData = {
 	},
 };
 
-if addon.IS_12_1_5 then
-	--local newEntries = {};
-	--table.insert(ActivityData, 3, newEntries);
+if addon.IS_12_2_0 then
+	table.insert(DelvesBonusRepQuestFlags, 1, {questID = 99243, factionID = 2810, accountwide = true});	--The Radiant Core
 end
 
 

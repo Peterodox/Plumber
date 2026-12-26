@@ -658,10 +658,15 @@ do  --Atlas
 		[2792] = {896,1024, 256, 384},    --Ritual Sites
 		[2772] = {0  , 128, 512, 640},    --Zul'jarra's Forces
 		[2836] = {128, 256, 512, 640},    --The Labyrinth of Kindo'jan
+
+		[2810] = {256, 384, 512, 640},    --The Radiant Core
+		[2841] = {384, 512, 512, 640},    --Twilight Combatant's Journey
 	};
 
 	FACTION_ICONS_COORDS[2808] = FACTION_ICONS_COORDS[2764];	--Prey S2
+	FACTION_ICONS_COORDS[2843] = FACTION_ICONS_COORDS[2764];	--Prey S3
 	FACTION_ICONS_COORDS[2796] = FACTION_ICONS_COORDS[2742];	--Delves S2
+	FACTION_ICONS_COORDS[2839] = FACTION_ICONS_COORDS[2742];	--Delves S3
 
 
 	local function SetTextureDimension(textureObject, file, width, height, l, r, t, b, useTrilinearFilter)
