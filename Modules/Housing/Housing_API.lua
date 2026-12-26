@@ -1,6 +1,7 @@
 local _, addon = ...
 local L = addon.L;
-local Housing = {};
+
+local Housing = {}; ---@class PlumberHousingAPI
 addon.Housing = Housing;
 
 Housing.Database = {};
