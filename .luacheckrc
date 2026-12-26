@@ -845,6 +845,7 @@ stds.wow = {
 		C_HousingCatalog = {
 			fields = {
 				"CreateCatalogSearcher",
+				"GetAllVariantInfosForEntry",
 				"GetCatalogEntryInfo",
 				"GetCatalogEntryInfoByRecordID",
 			},
