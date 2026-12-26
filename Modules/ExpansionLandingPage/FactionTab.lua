@@ -619,7 +619,7 @@ do
 
 	function RenownItemButtonMixin:SetRewardInfo(info)
 		self.RewardIcon:SetTexture(info.icon);
-		self.Name:SetText(info.name);
+		self.Name:SetText(C_StringUtil.StripHyperlinks(info.name));
 		self.name = info.name;
 		self.description = info.description;
 		self.isAccountUnlock = info.isAccountUnlock;
