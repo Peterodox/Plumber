@@ -1,4 +1,10 @@
 local _, addon = ...
+
+
+-- Copy/paste decor became native in 12.2.0. Decor size is also shown on the tooltip when pressing Ctrl.
+if addon.IS_12_2_0 then return; end
+
+
 local L = addon.L;
 local API = addon.API;
 local Housing = addon.Housing; ---@class PlumberHousingAPI
