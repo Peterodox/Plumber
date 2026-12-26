@@ -1184,7 +1184,7 @@ do
 		local spanLastRow = iconsLastRow * (iconButtonSize + gap) - gap;
 		local spanFullRow = iconsPerRow * (iconButtonSize + gap) - gap;
 		local row, col = 1, 0;
-		local fromY = 416;  --432
+		local fromY = 32 + numRows * iconButtonSize;
 		local offsetX, spanX;
 
 		for i, factionID in ipairs(factionList) do
@@ -1194,7 +1194,7 @@ do
 			if col > iconsPerRow then
 				col = 1;
 				row = row + 1;
-				fromY = fromY + iconButtonSize + gap;
+				fromY = fromY - iconButtonSize - gap;
 			end
 			if row >= numRows then
 				spanX = spanLastRow;
@@ -1202,7 +1202,7 @@ do
 				spanX = spanFullRow;
 			end
 			offsetX = -0.5 * spanX + (col - 1) * (iconButtonSize + gap);
-			button:SetPoint("TOPLEFT", LeftFrame, "TOP", offsetX, -fromY);
+			button:SetPoint("TOPLEFT", LeftFrame, "BOTTOM", offsetX, fromY);
 			button:SetFaction(factionID);
 		end
 	end
