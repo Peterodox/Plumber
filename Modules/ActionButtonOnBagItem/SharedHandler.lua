@@ -12,6 +12,7 @@ local IsInteractingWithNpcOfType = (C_PlayerInteractionManager and C_PlayerInter
 
 local SPELL_ID;
 local SPELL_NAME;
+local WATCHED_SPELL_ID;
 local INSTRUCTION = addon.L["Instruction Pick Lock"];
 local NOT_TRADED_ITEM_SLOT_INDEX = 7;  --TRADE_ENCHANT_SLOT
 local TOOLTIP_DATA_TYPE = Enum.TooltipDataType and Enum.TooltipDataType.Item or 0;
@@ -70,7 +71,18 @@ function Processor:OnEvent(event, ...)
 		self:UnregisterEvent(event);
 	elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
 		local _, _, spellID = ...
-		if spellID == SPELL_ID then
+		local isWatchedSpell;
+		if type(WATCHED_SPELL_ID) == "table" then
+			for _, id in pairs(WATCHED_SPELL_ID) do
+				if id == spellID then
+					isWatchedSpell = true;
+					break;
+				end
+			end
+		else
+			isWatchedSpell = spellID == WATCHED_SPELL_ID;
+		end
+		if isWatchedSpell then
 			self:UnregisterEvent(event);
 			local bag, slot = OLD_BAG_ID, OLD_SLOT_ID;
 			HideActionButton();
@@ -326,7 +338,7 @@ local function SetupButtonAndTooltip(bag, slot, tradeItem)
 		CursorProgressIndicator:SetScale(scale);
 		CursorProgressIndicator:SetParent(UIParent);
 		CursorProgressIndicator:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y);
-		CursorProgressIndicator:WatchSpell(SPELL_ID);
+		CursorProgressIndicator:WatchSpell(WATCHED_SPELL_ID);
 		CursorProgressIndicator:SetEdgeScale(1);
 	end
 end
@@ -428,10 +440,16 @@ end
 ---@param spellID number
 ---@param isSupportedItemFunc function(fromBag, itemID, tooltipLines)
 ---@param instruction string Added to the bottom of the tooltip
-function Processor:AddSupportedSpell(spellID, isSupportedItemFunc, instruction)
+---@param watchedSpellID number|table? Cast bar listens to these spellIDs instead of the base spellID
+function Processor:AddSupportedSpell(spellID, isSupportedItemFunc, instruction, watchedSpellID)
 	SPELL_ID = spellID;
 	self.isSupportedItemFunc = isSupportedItemFunc;
 	INSTRUCTION = instruction;
+	if watchedSpellID then
+		WATCHED_SPELL_ID = watchedSpellID;
+	else
+		WATCHED_SPELL_ID = spellID;
+	end
 	MODULE_ENABLED = true;
 	TooltipFrame = GameTooltip;
 	AddTooltipPostCall();

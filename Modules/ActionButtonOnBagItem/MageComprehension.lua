@@ -7,7 +7,8 @@ if classID ~= 8 then return end;
 
 local Processor = addon.LockpickHandler; ---@type PlumberLockpickHandler
 
-local SPELL_ID = 1296017; -- Comprehend Scroll
+local SPELL_ID = 1296017; -- Comprehend Scroll (the one in the Spell Book, instant)
+local WATCH_SPELL_ID = {1309965, 1309973, 1310029, 1310030}; -- (5-s cast spells)
 local SKILL_ID = 3012;
 local SKILL_NAME;
 
@@ -36,7 +37,7 @@ end
 
 local function EnableModule(state)
 	if state then
-		Processor:AddSupportedSpell(SPELL_ID, IsSupportedScroll, addon.L["Instruction Comprehend Scroll"]);
+		Processor:AddSupportedSpell(SPELL_ID, IsSupportedScroll, addon.L["Instruction Comprehend Scroll"], WATCH_SPELL_ID);
 	else
 		Processor:DisableAll();
 	end
