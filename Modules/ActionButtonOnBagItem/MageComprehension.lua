@@ -11,6 +11,7 @@ local SPELL_ID = 1296017; -- Comprehend Scroll (the one in the Spell Book, insta
 local WATCH_SPELL_ID = {1309965, 1309973, 1310029, 1310030}; -- (5-s cast spells)
 local SKILL_ID = 3012;
 local SKILL_NAME;
+local GetCVarBool = C_CVar.GetCVarBool;
 
 local function IsSupportedScroll(fromBag, itemID, tooltipLines)
 	if not (fromBag and tooltipLines) then return end; -- Unlike Pick lock. Comprehend Scroll cannot be cast in the trade window.
