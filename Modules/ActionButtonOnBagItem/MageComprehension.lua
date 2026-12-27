@@ -50,6 +50,7 @@ do
 		dbKey = "MageComprehension",
 		description = addon.L["ModuleDescription MageComprehension"],
 		toggleFunc = EnableModule,
+		moduleAddedTime = 1798300000,
 		categoryKeys = {
 			"Inventory",
 		},
