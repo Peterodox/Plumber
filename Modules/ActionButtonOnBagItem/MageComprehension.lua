@@ -13,7 +13,7 @@ local SKILL_ID = 3012;
 local SKILL_NAME;
 
 local function IsSupportedScroll(fromBag, itemID, tooltipLines)
-	if not tooltipLines then return end;
+	if not (fromBag and tooltipLines) then return end; -- Unlike Pick lock. Comprehend Scroll cannot be cast in the trade window.
 
 	local lineIndex = GetCVarBool("colorblindMode") and 4 or 3;    --Colorblind Mode: Quality becomes the 2nd line
 	local line = tooltipLines[lineIndex];

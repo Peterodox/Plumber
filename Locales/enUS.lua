@@ -182,7 +182,7 @@ L["Instruction Pick Lock"] = "<Right Click to Pick Lock>";
 
 --MageComprehension (Right-click a scroll to cast Comprehend Scroll)
 L["ModuleName MageComprehension"] = "Fast Comprehension";
-L["ModuleDescription MageComprehension"] = "Right click a scroll in your bag or Trade UI to decipher it.\n\n|cffd4641c- " ..L["Restriction Combat"].. "\n- Cannot be used directly on a bank item\n- Affected by Soft Targeting Mode";
+L["ModuleDescription MageComprehension"] = "Right click a scroll in your bag to decipher it.\n\n|cffd4641c- " ..L["Restriction Combat"].. "\n- Cannot be used directly on a bank item\n- Affected by Soft Targeting Mode";
 L["Instruction Comprehend Scroll"] = "<Right Click to Decipher>";
 
 
