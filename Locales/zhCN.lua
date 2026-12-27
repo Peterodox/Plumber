@@ -180,6 +180,12 @@ L["ModuleDescription HandyLockpick"] = "右键点击可直接解锁放在背包�
 L["Instruction Pick Lock"] = "<右键点击以解锁>";
 
 
+--MageComprehension (Right-click a scroll to cast Comprehend Scroll)
+L["ModuleName MageComprehension"] = "快速理解";
+L["ModuleDescription MageComprehension"] = "右键点击卷轴来使用理解技能破译。\n\n|cffd4641c- " ..L["Restriction Combat"].. "\n- 不能直接破译放在银行中的物品\n- 受 Soft Targeting 模式的影响";
+L["Instruction Comprehend Scroll"] = "<右键点击以破译>";
+
+
 --BlizzFixEventToast (Make the toast banner (Level-up, Weekly Reward Unlocked, etc.) non-interactable so it doesn't block your mouse clicks)
 L["ModuleName BlizzFixEventToast"] = "暴雪UI改进: 事件通知";
 L["ModuleDescription BlizzFixEventToast"] = "让事件通知不挡住你的鼠标，并且允许你右键点击来立即关闭它。\n\n*“事件通知”指的是当你完成一些活动时，在屏幕上方出现的横幅。";

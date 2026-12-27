@@ -1,16 +1,5 @@
--- Right-click a lockbox in your bag to unlock when you are not in combat
--- Game Issue #1: The game prioritizes the Soft Targeting target, so if the player is facing an object (e.g. mailbox, chair), the character will perform Pick Lock on that object
--- Game Issue #2: You'll get a "Invalid Target" error if the targeted lockbox is in the bank. (/use a bank item moves it into your bag)
-
 local _, addon = ...
-local _, _, classID = UnitClass("player");
-local _, _, raceID = UnitRace("player");
-if classID ~= 4 and raceID ~= 37 then return end;
-
-
 local API = addon.API;
-local IsWarningColor = API.IsWarningColor;
-
 
 local InCombatLockdown = InCombatLockdown;
 local IsSpellUsable = C_Spell.IsSpellUsable;
@@ -18,27 +7,27 @@ local SpellIsTargeting = SpellIsTargeting;
 local GetMouseFocus = API.GetMouseFocus;
 local GetSpellInfo = API.GetSpellInfo;
 local GetCursorInfo = GetCursorInfo;
-local GetCVarBool = C_CVar.GetCVarBool;
 local match = string.match;
-local find = string.find;
 local IsInteractingWithNpcOfType = (C_PlayerInteractionManager and C_PlayerInteractionManager.IsInteractingWithNpcOfType) or function(type) return false end
-local Secret_CanAccess = API.Secret_CanAccess;
 
-
-local TEXT_LOCKED = LOCKED or "Locked";
-local SPELL_ID_PICK_LOCK = ((classID == 4) and 1804) or (312890);    --Rogue: Lock Pick  Mechagnome: Skeleton Pinkie
-local SPELL_NAME_PICK_LOCK = nil;   --Localized with GetSpellInfo
-local INSTRUCTION_PICK_LOCK = addon.L["Instruction Pick Lock"];
+local SPELL_ID;
+local SPELL_NAME;
+local WATCHED_SPELL_ID;
+local INSTRUCTION = addon.L["Instruction Pick Lock"];
 local NOT_TRADED_ITEM_SLOT_INDEX = 7;  --TRADE_ENCHANT_SLOT
 local TOOLTIP_DATA_TYPE = Enum.TooltipDataType and Enum.TooltipDataType.Item or 0;
-
 
 local MODULE_ENABLED = false;
 local TOOLTIP_CALLBACK_ADDED = false;
 local OLD_BAG_ID, OLD_SLOT_ID = nil, nil;
 
 
+---Allow right-click on a lockbox to unlock it. Support similar mechanics like Mage's Comprehension.
+---@class PlumberLockpickHandler:Frame
 local Processor = CreateFrame("Frame");
+addon.LockpickHandler = Processor;
+
+
 local TooltipFrame;
 local ActiveActionButton;
 local CursorProgressIndicator;
@@ -82,7 +71,18 @@ function Processor:OnEvent(event, ...)
 		self:UnregisterEvent(event);
 	elseif event == "UNIT_SPELLCAST_SUCCEEDED" then
 		local _, _, spellID = ...
-		if spellID == SPELL_ID_PICK_LOCK then
+		local isWatchedSpell;
+		if type(WATCHED_SPELL_ID) == "table" then
+			for _, id in pairs(WATCHED_SPELL_ID) do
+				if id == spellID then
+					isWatchedSpell = true;
+					break;
+				end
+			end
+		else
+			isWatchedSpell = spellID == WATCHED_SPELL_ID;
+		end
+		if isWatchedSpell then
 			self:UnregisterEvent(event);
 			local bag, slot = OLD_BAG_ID, OLD_SLOT_ID;
 			HideActionButton();
@@ -122,14 +122,14 @@ local function IsPlayerInteracingBank()
 end
 
 local function ShouldShowOverlay()
-	return (not InCombatLockdown()) and (not GetCursorInfo()) and (not SpellIsTargeting()) and IsSpellUsable(SPELL_ID_PICK_LOCK) and (not(MerchantFrame and MerchantFrame:IsShown()))
+	return (not InCombatLockdown()) and (not GetCursorInfo()) and (not SpellIsTargeting()) and IsSpellUsable(SPELL_ID) and (not(MerchantFrame and MerchantFrame:IsShown()))
 end
 
 local function GetUnlockSpellName()
-	if not SPELL_NAME_PICK_LOCK then
-		SPELL_NAME_PICK_LOCK = GetSpellInfo(SPELL_ID_PICK_LOCK);
+	if not SPELL_NAME then
+		SPELL_NAME = GetSpellInfo(SPELL_ID);
 	end
-	return SPELL_NAME_PICK_LOCK or ""
+	return SPELL_NAME or ""
 end
 
 
@@ -193,7 +193,7 @@ local function ActionButton_Bag_OnEnter(self)
 		--end
 		TooltipFrame:SetBagItem(self.bag, self.slot);
 
-		TooltipFrame:AddLine(INSTRUCTION_PICK_LOCK, 0.400, 0.733, 1.000, true);    --Use a different color to distinguish it from other <Action> text in Pure Green
+		TooltipFrame:AddLine(INSTRUCTION, 0.400, 0.733, 1.000, true);    --Use a different color to distinguish it from other <Action> text in Pure Green
 		TooltipFrame:Show();
 	end
 end
@@ -202,7 +202,6 @@ local PATTERN_ITEM_PROPOSED_ENCHANT;
 do
 	PATTERN_ITEM_PROPOSED_ENCHANT = string.gsub((ITEM_PROPOSED_ENCHANT or "Will receive %s."), "%.", "%%.");
 	PATTERN_ITEM_PROPOSED_ENCHANT = string.gsub(PATTERN_ITEM_PROPOSED_ENCHANT, "%%s", "(%.+)");
-	--print(PATTERN_ITEM_PROPOSED_ENCHANT)
 end
 
 local function MatchProposedEnchantText(text)
@@ -231,7 +230,7 @@ local function ActionButton_Trade_OnEnter(self)
 	end
 
 	if not enchantTextFound then
-		TooltipFrame:AddLine(INSTRUCTION_PICK_LOCK, 0.400, 0.733, 1.000, true);
+		TooltipFrame:AddLine(INSTRUCTION, 0.400, 0.733, 1.000, true);
 	end
 
 	TooltipFrame:Show();
@@ -303,38 +302,6 @@ local function SetupActionButton(bag, slot, tradeItem)
 	return ActionButton
 end
 
-local function IsMouseoverItemLocked(lines, lineIndex)
-	if not lines then return end;
-
-	local toIndex;
-
-	if lineIndex then
-		toIndex = GetCVarBool("colorblindMode") and 3 or 2;    --Colorblind Mode: Quality becomes the 2nd line
-	else
-		toIndex = #lines;
-	end
-
-	local line, lineText;
-
-	for i = 2, toIndex do
-		line = lines[i];
-		lineText = line and line.leftText;
-
-		if not Secret_CanAccess(lineText) then
-			return
-		end
-
-		if find(lineText, TEXT_LOCKED, 1, true) then      --Colorblind Mode: [++]Locked(Yellow), [-]Locked(Red)
-			local r, g, b = line.leftColor:GetRGB();
-			if IsWarningColor(r, g, b) then
-				return false
-			else
-				return true
-			end
-		end
-	end
-end
-
 local function IsMouseOverObjectItemButton(object)
 	return object.GetBagID ~= nil
 end
@@ -371,7 +338,7 @@ local function SetupButtonAndTooltip(bag, slot, tradeItem)
 		CursorProgressIndicator:SetScale(scale);
 		CursorProgressIndicator:SetParent(UIParent);
 		CursorProgressIndicator:SetPoint("CENTER", UIParent, "BOTTOMLEFT", x, y);
-		CursorProgressIndicator:WatchSpell(SPELL_ID_PICK_LOCK);
+		CursorProgressIndicator:WatchSpell(WATCHED_SPELL_ID);
 		CursorProgressIndicator:SetEdgeScale(1);
 	end
 end
@@ -400,14 +367,7 @@ function Processor:ProcessItem()
 				if bag and slot then
 					local tooltipData = GetTooltipDataFromTooltip(TooltipFrame);
 					if tooltipData and tooltipData.type == TOOLTIP_DATA_TYPE then
-						local itemID = tooltipData.id;
-						local lineIndex;
-						if itemID == 220376 then
-							--Bismuth Lockbox can have upgrade track on its item tooltip
-						else
-							lineIndex = 2;
-						end
-						if IsMouseoverItemLocked(tooltipData.lines, lineIndex) then
+						if self.isSupportedItemFunc(true, tooltipData.id, tooltipData.lines) then
 							SetupButtonAndTooltip(bag, slot);
 							return
 						end
@@ -416,9 +376,8 @@ function Processor:ProcessItem()
 			elseif info.getterName == "GetTradeTargetItem" then
 				local tradeSlotIndex = info.getterArgs[1];
 				if tradeSlotIndex and tradeSlotIndex == NOT_TRADED_ITEM_SLOT_INDEX then
-					local lineIndex = 2;
 					local tooltipData = GetTooltipDataFromTooltip(TooltipFrame);
-					if IsMouseoverItemLocked(tooltipData.lines, lineIndex) then
+					if self.isSupportedItemFunc(false, tooltipData.id, tooltipData.lines) then
 						SetupButtonAndTooltip(nil, nil, true);
 						return
 					end
@@ -428,28 +387,13 @@ function Processor:ProcessItem()
 	end
 end
 
-function Processor:StopAll()
+function Processor:DisableAll()
+	MODULE_ENABLED = false;
 	HideActionButton();
 	HideProgressIndicator();
 	ActionButton_OnHideCallback();
 end
 
-
-local function TooltipCall_SetInventoryItem(tooltip, ...)
-	if not MODULE_ENABLED then return end;
-
-	local info = tooltip.processingInfo;
-	if info then
-		if info.getterName == "GetBagItem" then
-			Processor:Initiate();
-		end
-	end
-end
-
-local function TooltipCall_SetTradeTargetItem(tooltip, ...)
-	if not MODULE_ENABLED then return end;
-
-end
 
 local function Tooltip_OnSetBagItem(tooltip, bag, slot)
 	if not MODULE_ENABLED then return end;
@@ -477,7 +421,6 @@ local function Tooltip_OnSetTradeTargetItem(tooltip, tradeSlotIndex)
 	end
 end
 
-
 local function AddTooltipPostCall()
 	if TOOLTIP_CALLBACK_ADDED then return end;
 	TOOLTIP_CALLBACK_ADDED = true;
@@ -493,30 +436,22 @@ local function AddTooltipPostCall()
 	end
 end
 
-local function EnableModule(state)
-	if state then
-		MODULE_ENABLED = true;
-		TooltipFrame = GameTooltip;
-		AddTooltipPostCall();
-		GetUnlockSpellName();
+
+---@param spellID number
+---@param isSupportedItemFunc function(fromBag, itemID, tooltipLines)
+---@param instruction string Added to the bottom of the tooltip
+---@param watchedSpellID number|table? Cast bar listens to these spellIDs instead of the base spellID
+function Processor:AddSupportedSpell(spellID, isSupportedItemFunc, instruction, watchedSpellID)
+	SPELL_ID = spellID;
+	self.isSupportedItemFunc = isSupportedItemFunc;
+	INSTRUCTION = instruction;
+	if watchedSpellID then
+		WATCHED_SPELL_ID = watchedSpellID;
 	else
-		MODULE_ENABLED = false;
-		Processor:StopAll();
+		WATCHED_SPELL_ID = spellID;
 	end
-end
-
-do
-	local moduleData = {
-		name = addon.L["ModuleName HandyLockpick"],
-		dbKey = "HandyLockpick",
-		description = addon.L["ModuleDescription HandyLockpick"],
-		toggleFunc = EnableModule,
-		categoryID = 1,
-		uiOrder = 100,
-		categoryKeys = {
-			"Inventory",
-		},
-	};
-
-	addon.ControlCenter:AddModule(moduleData);
+	MODULE_ENABLED = true;
+	TooltipFrame = GameTooltip;
+	AddTooltipPostCall();
+	GetUnlockSpellName();
 end

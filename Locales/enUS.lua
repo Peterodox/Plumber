@@ -180,6 +180,12 @@ L["ModuleDescription HandyLockpick"] = "Right click a lockbox in your bag or Tra
 L["Instruction Pick Lock"] = "<Right Click to Pick Lock>";
 
 
+--MageComprehension (Right-click a scroll to cast Comprehend Scroll)
+L["ModuleName MageComprehension"] = "Fast Comprehension";
+L["ModuleDescription MageComprehension"] = "Right click a scroll in your bag to decipher it.\n\n|cffd4641c- " ..L["Restriction Combat"].. "\n- Cannot be used directly on a bank item\n- Affected by Soft Targeting Mode";
+L["Instruction Comprehend Scroll"] = "<Right Click to Decipher>";
+
+
 --BlizzFixEventToast (Make the toast banner (Level-up, Weekly Reward Unlocked, etc.) non-interactable so it doesn't block your mouse clicks)
 L["ModuleName BlizzFixEventToast"] = "Event Toast";
 L["ModuleDescription BlizzFixEventToast"] = "Modify the behavior of Event Toasts so they don't consume your mouse clicks. Also allow you to Right Click on the toast and close it immediately.\n\n*Event Toasts are banners that appear on the top of the screen when you complete certain activities.";

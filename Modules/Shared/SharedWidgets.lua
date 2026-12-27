@@ -3334,9 +3334,18 @@ do  --Cursor Cooldown (Displayed near the cursor)
 	function CursorProgressMixin:OnEvent(event, ...)
 		if event == "UNIT_SPELLCAST_START" then
 			local _, _, spellID = ...
-			if spellID ~= self.watchedSpellID then
-				return
+			local isWatchedSpell;
+			if type(self.watchedSpellID) == "table" then
+				for _, id in pairs(self.watchedSpellID) do
+					if id == spellID then
+						isWatchedSpell = true;
+						break;
+					end
+				end
+			else
+				isWatchedSpell = spellID == self.watchedSpellID;
 			end
+			if not isWatchedSpell then return; end
 			local _, _, _, startTimeMs, endTimeMs = UnitCastingInfo("player");
 			if startTimeMs and endTimeMs then
 				--self:SetCooldownUNIX(startTime, endTime - startTime);
@@ -3353,6 +3362,7 @@ do  --Cursor Cooldown (Displayed near the cursor)
 		end
 	end
 
+	---@param spellID number|table Can be one spell or {spell1, spell2, ...}
 	function CursorProgressMixin:WatchSpell(spellID)
 		self.watchedSpellID = spellID;
 		self:RegisterUnitEvent("UNIT_SPELLCAST_START", "player");
