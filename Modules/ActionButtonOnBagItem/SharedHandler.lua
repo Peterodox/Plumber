@@ -190,7 +190,6 @@ local PATTERN_ITEM_PROPOSED_ENCHANT;
 do
 	PATTERN_ITEM_PROPOSED_ENCHANT = string.gsub((ITEM_PROPOSED_ENCHANT or "Will receive %s."), "%.", "%%.");
 	PATTERN_ITEM_PROPOSED_ENCHANT = string.gsub(PATTERN_ITEM_PROPOSED_ENCHANT, "%%s", "(%.+)");
-	--print(PATTERN_ITEM_PROPOSED_ENCHANT)
 end
 
 local function MatchProposedEnchantText(text)

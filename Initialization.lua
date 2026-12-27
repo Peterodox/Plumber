@@ -235,6 +235,7 @@ local DefaultValues = {
 	TransmogRaestorePending = true,		--Restore unsaved transmog changes
 		TransmogRaestorePending_AlwaysMoveChanges = false,
 	PetHappiness = true,				--Forever Only: Click PetFrameHappiness to show food buttons
+	MageComprehension = true,			--Forever Only: Right click a scroll to decipher
 
 
 	--Tooltip

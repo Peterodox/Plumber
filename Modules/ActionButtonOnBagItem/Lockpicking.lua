@@ -19,15 +19,15 @@ local GetCVarBool = C_CVar.GetCVarBool;
 local TEXT_LOCKED = LOCKED or "Locked";
 local SPELL_ID_PICK_LOCK = ((classID == 4) and 1804) or (312890);    --Rogue: Lock Pick  Mechagnome: Skeleton Pinkie
 
-local function IsMouseoverItemLocked(fromBag, itemID, lines)
-	if not lines then return end;
+local function IsMouseoverItemLocked(fromBag, itemID, tooltipLines)
+	if not tooltipLines then return end;
 
 	local toIndex = GetCVarBool("colorblindMode") and 3 or 2;    --Colorblind Mode: Quality becomes the 2nd line
 
 	local line, lineText;
 
 	for i = 2, toIndex do
-		line = lines[i];
+		line = tooltipLines[i];
 		lineText = line and line.leftText;
 
 		if not Secret_CanAccess(lineText) then
