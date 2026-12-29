@@ -3847,13 +3847,14 @@ do  -- Container Item Processor
 
 	---@param predicate function predicate(itemID) return boolean
 	---@param maxMatches number? Stop once finding enough items
+	---@param includeReagentBag boolean? Check bag5 (Enum.BagIndex.ReagentBag) if true
 	---@return table? itemIDs A list of itemID. Sorted.
-	function API.GetBagItemIDsByPredicate(predicate, maxMatches)
+	function API.GetBagItemIDsByPredicate(predicate, maxMatches, includeReagentBag)
 		local items = {};
 		local numMatches = 0;
 		local itemID;
 		local continue = true;
-		for bagID = 0, 4 do
+		for bagID = 0, (includeReagentBag and 5 or 4) do
 			for slotID = 1, GetContainerNumSlots(bagID) do
 				itemID = GetContainerItemID(bagID, slotID);
 				if itemID and predicate(itemID) then

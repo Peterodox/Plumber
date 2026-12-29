@@ -153,7 +153,8 @@ function HappinessButton:ShowTooltip(tooltipFrame)
 			local spellName = self:GetFeedPetSpellName();
 			tooltip:AddLine(L["Not Usable Spell Format"]:format(spellName), 1, 0.125, 0.125, true);
 		else
-			local itemIDs = GetBagItemIDsByPredicate(CanPetEatItem, 1);
+			local includeReagentBag = true;
+			local itemIDs = GetBagItemIDsByPredicate(CanPetEatItem, 1, includeReagentBag);
 			if itemIDs then
 				tooltip:AddLine(L["Instruction Click To Toggle Food Menu"], 0.098, 1, 0.098, true);
 			else
@@ -266,7 +267,8 @@ function HappinessButton:ToggleFlyout(owner)
 	if SpellFlyout:IsOwner() then
 		SpellFlyout:Hide();
 	else
-		local itemIDs = GetBagItemIDsByPredicate(CanPetEatItem, Def.MaxItems);
+		local includeReagentBag = true;
+		local itemIDs = GetBagItemIDsByPredicate(CanPetEatItem, Def.MaxItems, includeReagentBag);
 		if itemIDs then
 			local spellName = self:GetFeedPetSpellName();
 			local actions = {};
