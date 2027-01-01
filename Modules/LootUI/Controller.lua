@@ -597,7 +597,7 @@ do
 		end
 
 		if anyLeft then
-			if self.lootOpened and not MainFrame:IsInMaualModeOrEditMode() then
+			if (self.lootOpened or self.lootReady) and not MainFrame:IsInMaualModeOrEditMode() then
 				self:SetManualMode(true);
 				MainFrame:OnErrored();
 			end
