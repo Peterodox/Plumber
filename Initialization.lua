@@ -1,5 +1,5 @@
-local VERSION_TEXT = "1.9.8";
-local VERSION_DATE = 1798300000;
+local VERSION_TEXT = "1.9.8 b";
+local VERSION_DATE = 1798800000;
 
 -- If "AutoShowChangelog" is enabled: The following dates determine if the changelog should auto open
 local RETAIL_CHANGELOG_DATE = 1794200000;
