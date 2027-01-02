@@ -279,19 +279,31 @@ elseif addon.IS_FOREVER then
 		10918, 10920, 10921, 10922,
 	};
 
-	local Stones = {
+	local CommonWeapons = {
 		-- Sharpening Stone
 		2862, 2863, 2871, 7964, 12404, 23122, 18262,
 
 		-- Weightstone
 		3239, 3240, 3241, 7965, 12643,
+
+		-- Oil
+		3824, 20744, 20745, 20746, 20747, 20748, 20749, 20750,
+	};
+
+	local MageScrolls = { -- Apply to Staff only
+		277494, 277495, 277496, 277497, 277498, 277500, 277501, 277502, 277503,
+		274947, 275067, 277485, 277486, 277487, 277488, 277489,
 	};
 
 	for _, itemID in ipairs(RoguePoisons) do
 		SetupWeaponEnhancementItem(itemID, true);
 	end
 
-	for _, itemID in ipairs(Stones) do
+	for _, itemID in ipairs(CommonWeapons) do
 		SetupWeaponEnhancementItem(itemID);
+	end
+
+	for _, itemID in ipairs(MageScrolls) do
+		SetupWeaponEnhancementItem(itemID, nil, true);
 	end
 end
