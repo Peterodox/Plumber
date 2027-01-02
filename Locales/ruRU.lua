@@ -1,4 +1,4 @@
---Coutesy of ZamestoTV. Thank you!    --Translator: ZamestoTV as of 1.9.7 f
+--Coutesy of ZamestoTV. Thank you!    --Translator: ZamestoTV as of 1.9.8
 
 if not (GetLocale() == "ruRU") then return end;
 
@@ -178,6 +178,12 @@ L["ModuleDescription AlternativePlayerChoiceUI"] = "Замените польз�
 L["ModuleName HandyLockpick"] = "Удобная отмычка";
 L["ModuleDescription HandyLockpick"] = "Щелкните ПКМ на сейфе в вашей сумке или интерфейсе торговли, чтобы разблокировать его.\n\n|cffd4641c- " ..L["Restriction Combat"].. "\n- Не удается напрямую разблокировать предмет в банке\n- Подвержен влиянию режима мягкого наведения";
 L["Instruction Pick Lock"] = "<Щелкните ПКМ, чтобы выбрать блокировку>";
+
+
+--MageComprehension (Right-click a scroll to cast Comprehend Scroll)
+L["ModuleName MageComprehension"] = "Быстрое понимание";
+L["ModuleDescription MageComprehension"] = "Нажмите правой кнопкой мыши по свитку в сумке, чтобы расшифровать его.\n\n|cffd4641c- " ..L["Restriction Combat"].. "\n- Нельзя применить напрямую к предмету в банке\n- Зависит от режима мягкого наведения";
+L["Instruction Comprehend Scroll"] = "<ПКМ, чтобы расшифровать>";
 
 
 --BlizzFixEventToast (Make the toast banner (Level-up, Weekly Reward Unlocked, etc.) non-interactable so it doesn't block your mouse clicks)
@@ -676,6 +682,8 @@ L["ModuleDescription DrawerMacro"] = "Создайте пользователь�
 L["No Slot For New Character Macro Alert"] = "Для завершения этого действия у вас должна быть свободная ячейка в макросах персонажа.";
 L["Unknown Pet"] = "Неизвестный питомец";
 L["Unknown Macro"] = "Неизвестный макрос";
+L["Apply To Main Hand"] = "На правую руку"; -- Apply an item (such as temp enchant) to main hand.
+L["Apply To Off Hand"] = "На левую руку";
 
 
 --New Expansion Landing Page
